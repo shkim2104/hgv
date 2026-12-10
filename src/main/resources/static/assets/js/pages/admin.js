@@ -1,5 +1,5 @@
 import {
-    getUser,
+    loadUser,
     getPerformances,
     getPerformance,
     getReservations,
@@ -8,9 +8,7 @@ import {
     VENUES,
     savePerformance,
     deletePerformance,
-    resetDemo,
     takenSeats,
-    logout,
     niceDate
 } from '../store.js';
 import {
@@ -21,16 +19,18 @@ import {
     confirmDialog,
     go
 } from '../ui.js';
-const user = getUser();
+const user = await loadUser();
 if (!user) {
     go(`login.html?next=${encodeURIComponent('admin.html')}`);
-} else if (user.role !== 'ADMIN') {
-    go('mypage.html');
+} else if (user.clubId == null) {
+    document.querySelector('#admin-identity').textContent = `${user.name} · 동아리 미등록`;
+    document.querySelector('#new-performance').disabled = true;
+    document.querySelector('#admin-rows').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:45px">등록된 동아리가 없습니다. 최초 가입 정보 등록 기능이 연결되면 공연을 관리할 수 있습니다.</td></tr>';
+    document.querySelector('#admin-count').textContent = '공연 관리 기능은 동아리 등록 후 이용할 수 있습니다.';
 } else {
-    document.querySelector('#admin-identity').innerHTML = `${icon('user', 19)} ${safe(user.name)} (${safe(user.clubName)} 관리자) <button class="link-action" id="admin-logout">로그아웃</button>`;
+    document.querySelector('#admin-identity').innerHTML = `${icon('user', 19)} ${safe(user.name)} (${safe(user.clubName)} 소속) <button class="link-action" id="admin-logout">로그아웃</button>`;
     document.querySelector('#admin-logout').addEventListener('click', () => {
-        logout();
-        go('index.html');
+        go('/logout');
     });
     const rows = document.querySelector('#admin-rows'), search = document.querySelector('#performance-search'),
         filter = document.querySelector('#venue-filter');
@@ -63,11 +63,6 @@ if (!user) {
     search.addEventListener('input', drawTable);
     filter.addEventListener('change', drawTable);
     document.querySelector('#new-performance').addEventListener('click', () => openEditor(null));
-    document.querySelector('#reset-data').addEventListener('click', () => confirmDialog('샘플 공연 및 예매 데이터가 초기 상태로 돌아갑니다. 계속하시겠습니까?', () => {
-        resetDemo();
-        drawTable();
-        toast('데모 데이터가 초기화되었습니다.');
-    }, '초기화'));
     drawTable();
     if (new URLSearchParams(location.search).get('create') === '1') openEditor(null);
 
@@ -104,12 +99,12 @@ if (!user) {
         const venueOptions = Object.values(VENUES).map(v => `<option value="${v.id}" ${v.id === draft.venueId ? 'selected' : ''}>${safe(v.name)}</option>`).join('');
         holder.innerHTML = `<div class="modal-backdrop" id="editor-backdrop"><section class="admin-modal" role="dialog" aria-modal="true" aria-label="공연 ${original ? '수정' : '등록'}"><div class="admin-modal-head"><h2>${icon('ticket', 22)} 공연 ${original ? '수정' : '등록'}</h2><button class="icon-btn" id="editor-close" aria-label="닫기">${icon('close', 18)}</button></div><form class="admin-form" id="performance-form"><div class="form-grid">
     <div class="field wide"><label for="form-title">공연명 <span class="text-red">*</span></label><input class="input" id="form-title" maxlength="80" required value="${safe(draft.title)}" placeholder="예: 노트 정기공연"></div>
-    <div class="field"><label for="form-price">공연 금액 (1석당, 원) <span class="text-red">*</span></label><input class="input" type="number" id="form-price" min="0" max="1000000" step="1" value="${Number(draft.price) || 0}" required><p class="form-hint">무료 공연은 0원을 입력하세요. 실제 결제 기능은 아직 없습니다.</p></div>
+    <div class="field"><label for="form-price">공연 금액 (1석당, 원) <span class="text-red">*</span></label><input class="input" type="number" id="form-price" min="0" max="1000000" step="1" value="${Number(draft.price) || 0}" required><p class="form-hint">무료 공연은 0원을 입력하세요. 금액은 서버에 등록될 때 적용됩니다.</p></div>
     <div class="field"><label for="form-venue">공연 장소 <span class="text-red">*</span></label><select class="select" id="form-venue">${venueOptions}</select></div>
     <div class="field"><label for="form-count">하루 공연 횟수 <span class="text-red">*</span></label><select class="select" id="form-count">${[1, 2, 3, 4].map(n => `<option value="${n}" ${sessionCount === n ? 'selected' : ''}>${n}공까지 (1공~${n}공)</option>`).join('')}</select><p class="form-hint">날짜마다 동일한 회차 수로 설정합니다.</p></div>
     <div class="field"><label for="form-type">공연 유형</label><select class="select" id="form-type">${['공연', '밴드', '연극', '무용', '합창', '기타'].map(t => `<option ${draft.type === t ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
     <div class="field wide"><label for="form-description">공연 설명 <span class="text-red">*</span></label><textarea class="textarea" id="form-description" maxlength="500" required placeholder="공연 소개를 입력하세요.">${safe(draft.description)}</textarea></div>
-    <div class="field wide"><label for="form-image">공연 포스터 <span class="text-red">*</span></label><div class="poster-upload"><div id="poster-preview" class="poster-preview">${draft.image ? `<img src="${safe(draft.image)}" alt="현재 공연 포스터">` : '<span>포스터 미등록</span>'}</div><div class="poster-upload-controls"><input class="input" type="file" id="form-image" accept="image/jpeg,image/png,image/webp"><p class="form-hint">JPG · PNG · WEBP, 최대 5MB. 화면 시연용으로 이미지가 압축되어 브라우저에 저장됩니다.</p></div></div></div>
+    <div class="field wide"><label for="form-image">공연 포스터 <span class="text-red">*</span></label><div class="poster-upload"><div id="poster-preview" class="poster-preview">${draft.image ? `<img src="${safe(draft.image)}" alt="현재 공연 포스터">` : '<span>포스터 미등록</span>'}</div><div class="poster-upload-controls"><input class="input" type="file" id="form-image" accept="image/jpeg,image/png,image/webp"><p class="form-hint">JPG · PNG · WEBP, 최대 5MB. 이미지는 현재 브라우저에만 임시 저장됩니다. 서버 업로드 API 연동이 필요합니다.</p></div></div></div>
     <div class="field wide"><label>관리 동아리</label><input class="input" value="${safe(user.clubName)}" disabled></div>
    </div>
    <div class="disabled-seat-area"><div class="seat-config-header"><h3>공연 날짜 및 회차 설정</h3><button type="button" class="btn btn-outline btn-sm" id="add-date">${icon('plus', 15)} 날짜 추가</button></div><p class="form-hint">위에서 선택한 회차 수에 따라 1공부터 자동 생성됩니다. 날짜별 시작 시간을 입력하세요.</p><div id="date-settings"></div><div id="session-settings" class="sessions-settings"></div></div>
@@ -192,7 +187,7 @@ if (!user) {
             renderBlockSeats();
         });
         root.querySelector('#add-date').addEventListener('click', () => {
-            const last = draft.dates.at(-1)?.date || '2026-12-19';
+            const last = draft.dates.at(-1)?.date || new Date().toISOString().slice(0, 10);
             const dt = new Date(last + 'T12:00:00');
             dt.setDate(dt.getDate() + 1);
             const nextDate = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;

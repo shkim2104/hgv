@@ -1,5 +1,6 @@
-<!doctype html>
-<html lang="ko">
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
@@ -8,27 +9,118 @@
     <title>HANDONG CLUBBOX</title>
 
     <link rel="stylesheet"
-          href="/assets/css/style.css">
+          th:href="@{/assets/css/style.css}">
 </head>
+
 <body>
+
 <div id="site-header"></div>
 
 <main class="container">
+
+    <!-- 메인 소개 -->
     <section class="intro">
-        <div class="eyebrow">HANDONG UNIVERSITY</div>
+        <div class="eyebrow">
+            HANDONG UNIVERSITY
+        </div>
+
         <h1>진행 중인 공연</h1>
-        <p>한동대학교 동아리의 다양한 공연을 예매해 보세요.</p>
+
+        <p>
+            한동대학교 동아리의 다양한 공연을
+            만나보세요.
+        </p>
     </section>
 
-    <section class="grid-cards"
-             id="performance-list">
+    <!-- 공연이 없는 경우 -->
+    <section th:if="${#lists.isEmpty(performances)}">
+
+        <div class="empty-box">
+            현재 공개된 공연이 없습니다.
+        </div>
+
     </section>
+
+    <!-- 공연 목록 -->
+    <section class="grid-cards"
+             id="performance-list"
+             th:unless="${#lists.isEmpty(performances)}">
+
+        <article class="performance-card"
+                 th:each="performance : ${performances}">
+
+            <img class="poster"
+                 th:if="${performance.posterUrl != null}"
+                 th:src="${performance.posterUrl}"
+                 th:alt="${performance.title + ' 포스터'}">
+
+            <div class="poster"
+                 th:unless="${performance.posterUrl != null}"
+                 style="display:flex;align-items:center;justify-content:center;background:#1d2b48;color:white;font-weight:700;">
+                HANDONG CLUBBOX
+            </div>
+
+            <div class="performance-card-body">
+
+                <!-- 공연명 -->
+                <h3 th:text="${performance.title}">
+                    공연명
+                </h3>
+
+                <!-- 동아리명 -->
+                <div class="club"
+                     th:text="${performance.clubName}">
+                    동아리명
+                </div>
+
+                <!-- 공연 일정 -->
+                <div class="meta-line">
+
+                    <span>일정</span>
+
+                    <span th:if="${performance.firstDate != null}"
+                          th:text="${#temporals.format(
+                              performance.firstDate,
+                              'yyyy.MM.dd'
+                          )}">
+                        2026.12.12
+                    </span>
+
+                    <span th:if="${performance.firstDate == null}">
+                        등록된 회차 없음
+                    </span>
+
+                </div>
+
+                <!-- 공연 장소 -->
+                <div class="meta-line">
+
+                    <span>장소</span>
+
+                    <span th:text="${performance.venueName}">
+                        효암채플
+                    </span>
+
+                </div>
+
+                <a class="btn btn-primary btn-block"
+                   th:href="@{/performances/{id}(id=${performance.id})}">
+                    공연 상세 보기
+                </a>
+
+            </div>
+
+        </article>
+
+    </section>
+
 </main>
 
 <div id="site-footer"></div>
 
 <script type="module"
-        src="/assets/js/pages/home.js">
+        th:src="@{/assets/js/pages/home.js}">
 </script>
+
 </body>
 </html>

@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>회원정보 등록 | HANDONG CLUBBOX</title>
+
+    <link rel="stylesheet" href="/assets/css/style.css">
+
+    <!-- Spring Security CSRF 토큰 -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
+</head>
+
+<body>
+
+<main class="auth-page">
+    <section class="panel auth-card setup-card">
+
+        <div class="eyebrow">HANDONG CLUBBOX</div>
+
+        <h1>회원정보 등록</h1>
+
+        <p>
+            Google 로그인이 완료되었습니다.<br>
+            서비스 이용을 위해 추가 정보를 입력해 주세요.
+        </p>
+
+        <form id="profile-setup-form">
+
+            <!-- 1. 학번 -->
+            <div class="field">
+                <label for="student-id">
+                    학번 (필수)
+                </label>
+
+                <input
+                        class="input"
+                        id="student-id"
+                        type="text"
+                        inputmode="numeric"
+                        maxlength="8"
+                        pattern="[0-9]{8}"
+                        placeholder="예: 22300253"
+                        required
+                >
+            </div>
+
+            <!-- 2. 소속 동아리 -->
+            <div class="field">
+                <label for="club-id">
+                    소속 동아리 (선택)
+                </label>
+
+                <div class="club-picker">
+
+                    <label for="club-id">소속 동아리</label>
+
+                    <select id="club-id" name="clubId" class="input">
+
+                        <option value="">동아리 선택</option>
+
+                        <option
+                                th:each="club : ${clubs}"
+                                th:value="${club.id}"
+                                th:text="${club.name}">
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <p class="form-hint">
+                    검색창을 클릭하면 동아리 목록을 볼 수 있습니다.
+                </p>
+            </div>
+
+            <!-- 3. 동아리 없음 -->
+            <div class="field">
+                <label for="no-club">
+                    <input
+                            type="checkbox"
+                            id="no-club"
+                    >
+                    소속 동아리 없음
+                </label>
+            </div>
+
+            <!-- 4. 오류 메시지 -->
+            <p
+                    id="setup-error"
+                    class="setup-error"
+                    role="alert"
+                    hidden
+            ></p>
+
+            <!-- 5. 등록 버튼 -->
+            <button
+                    type="submit"
+                    id="setup-submit"
+                    class="btn btn-primary btn-block"
+            >
+                회원정보 등록
+            </button>
+
+        </form>
+    </section>
+</main>
+
+<script
+        type="module"
+        src="/assets/js/pages/profile-setup.js"
+></script>
+
+</body>
+</html>

@@ -1,4 +1,4 @@
-import {getPerformance, getVenue, niceDate, remainingSeats} from '../store.js';
+import {loadUser, getPerformance, getVenue, niceDate, remainingSeats} from '../store.js';
 import {
     params,
     renderHeader,
@@ -8,9 +8,10 @@ import {
     toast
 } from '../ui.js';
 
+await loadUser();
 renderHeader();
 renderFooter();
-const id = params().get('id') || 'echo', p = getPerformance(id), root = document.querySelector('#performance-detail');
+const id = params().get('id'), p = getPerformance(id), root = document.querySelector('#performance-detail');
 if (!p) {
     root.innerHTML = '<div class="empty-box">공연을 찾을 수 없습니다. <a href="index.html">공연 목록으로</a></div>';
 } else {

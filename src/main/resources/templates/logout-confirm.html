@@ -1,0 +1,43 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>로그아웃 | HANDONG CLUBBOX</title>
+    <link rel="stylesheet"
+          th:href="@{/assets/css/style.css}">
+</head>
+
+<body>
+
+<main class="auth-page">
+    <section class="panel auth-card">
+
+        <h1>로그아웃</h1>
+
+        <p>정말 로그아웃하시겠습니까?</p>
+
+        <form th:action="@{/logout}" method="post">
+
+            <input type="hidden"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}">
+
+            <button type="submit"
+                    class="btn btn-primary btn-block">
+                로그아웃
+            </button>
+
+        </form>
+
+        <a th:href="@{/mypage.html}"
+           class="btn btn-outline btn-block">
+            취소
+        </a>
+
+    </section>
+</main>
+
+</body>
+</html>

@@ -1,12 +1,19 @@
+
 <!doctype html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Toss 결제위젯 클라이언트 키: 서버 환경변수 TOSS_CLIENT_KEY 값을 PageController 가 넣어 준다 -->
+    <meta name="toss-client-key" th:content="${tossClientKey}">
+    <!-- Spring Security CSRF 토큰: POST 요청 헤더에 실어 보내야 403 이 안 난다 -->
+    <meta name="_csrf" th:content="${_csrf.token}">
+    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>좌석 예매 | HANDONG CLUBBOX</title>
     <link rel="stylesheet"
           href="/assets/css/style.css">
-
+    <!-- Toss Payments 결제위젯 SDK v2 -->
+    <script src="https://js.tosspayments.com/v2/standard"></script>
 </head>
 <body>
 <div id="site-header"></div>

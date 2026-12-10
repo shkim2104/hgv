@@ -1,6 +1,8 @@
 package org.webteam.hgucgv.user.entity;
 
 import jakarta.persistence.*;
+import org.webteam.hgucgv.club.entity.Club;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -38,4 +40,55 @@ public class User {
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "club_id")
+    private Club club;
+
+    @Column(name = "student_id", length = 20, unique = true)
+    private String studentId;
+
+    protected User() {
+    }
+
+    public User(String googleSub, String schoolEmail, String name) {
+        this.googleSub = googleSub;
+        this.schoolEmail = schoolEmail;
+        this.name = name;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        this.createdAt = LocalDateTime.now();
+    }
+
+    public Long getId() { return id; }
+
+    public String getGoogleSub() {
+        return googleSub;
+    }
+
+    public String getSchoolEmail() {
+        return schoolEmail;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public Club getClub() {
+        return club;
+    }
+
+    public String getStudentId() {
+        return studentId;
+    }
+
+    public void completeProfile(String studentId, Club club){
+        this.studentId = studentId;
+        this.club = club;
+    }
 }
