@@ -1,23 +1,29 @@
 
 <!doctype html>
-<html lang="ko">
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport"
           content="width=device-width, initial-scale=1">
-    <!-- Spring Security CSRF 토큰: 예매 취소(POST) 요청 헤더에 실어 보내야 403 이 안 난다 -->
-    <meta name="_csrf" th:content="${_csrf.token}">
-    <meta name="_csrf_header" th:content="${_csrf.headerName}">
     <title>마이페이지 | HANDONG CLUBBOX</title>
-    <link rel="stylesheet" href="/assets/css/style.css">
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/style.css}">
 </head>
+
 <body>
 
+<!-- 공통 헤더 -->
 <div id="site-header"></div>
 
 <main class="container my-layout">
 
+    <!-- ==========================================
+         1. 사이드 메뉴
+    ========================================== -->
     <aside class="side-menu">
+
         <h1>마이페이지</h1>
 
         <a class="active" href="#reservation-heading">
@@ -25,54 +31,187 @@
         </a>
 
         <a href="#club-performance-section">
-            공연 등록하기
+            내 동아리 공연
         </a>
+
     </aside>
 
-    <div>
-        <!-- 로그인 사용자 정보 -->
-        <div id="profile"></div>
 
-        <!-- 새롭게 추가한 공연 등록 영역 -->
+    <!-- ==========================================
+         2. 마이페이지 본문
+    ========================================== -->
+    <div>
+
+        <!-- ======================================
+             로그인 사용자 정보
+        ====================================== -->
+        <div id="profile">
+
+            <section class="panel profile">
+
+                <!-- 프로필 이미지 -->
+                <div class="avatar">
+                    <span th:text="${!#strings.isEmpty(user.name)
+                        ? #strings.substring(user.name, 0, 1)
+                        : 'U'}">
+                        U
+                    </span>
+                </div>
+
+                <!-- 사용자 정보 -->
+                <div>
+
+                    <h2 th:text="${user.name}">
+                        사용자 이름
+                    </h2>
+
+                    <p>
+                        <span th:text="${user.studentId}">
+                            학번
+                        </span>
+                        · 한동대학교
+                    </p>
+
+                    <p th:text="${user.schoolEmail}">
+                        학교 이메일
+                    </p>
+
+                    <!-- 동아리 소속 사용자 -->
+                    <p th:if="${user.clubId != null}">
+
+                        소속 동아리:
+
+                        <span th:text="${user.clubName}">
+                            동아리명
+                        </span>
+
+                    </p>
+
+                    <!-- 동아리 미소속 사용자 -->
+                    <p th:if="${user.clubId == null}">
+                        소속 동아리 없음
+                    </p>
+
+                </div>
+
+                <!-- 로그아웃 -->
+                <a th:href="@{/logout-confirm}"
+                   class="btn btn-outline btn-sm">
+                    로그아웃
+                </a>
+
+            </section>
+
+        </div>
+
+
+        <!-- ======================================
+             3. 내 동아리 공연 관리
+        ====================================== -->
         <section id="club-performance-section"
                  class="panel club-manage-card">
 
             <div class="club-manage-copy">
-                <span class="club-manage-kicker">MY CLUB</span>
+
+                <span class="club-manage-kicker">
+                    MY CLUB
+                </span>
+
                 <h2>내 동아리 공연</h2>
 
                 <p class="muted"
-                   id="club-performance-description">
+                   id="club-performance-description"
+                   th:text="${user.clubName != null
+                       ? '소속 동아리: ' + user.clubName
+                       : '소속 동아리가 등록되지 않았습니다.'}">
+
                     소속 동아리 정보를 확인하고 있습니다.
+
                 </p>
+
             </div>
 
+
+            <!-- 공연 등록 버튼 -->
             <div class="club-manage-actions"
                  id="club-performance-actions">
-                <button class="btn btn-primary"
-                        type="button" disabled>
+
+                <!-- 동아리가 있는 사용자 -->
+                <a th:if="${user.clubId != null}"
+                   th:href="@{/performances/new}"
+                   class="btn btn-primary">
+
                     공연 등록하기
+
+                </a>
+
+                <!-- 소속 동아리 공연 관리 -->
+                <a th:if="${user.clubId != null}"
+                   th:href="@{/performances/manage}"
+                   class="btn btn-outline">
+                    공연 관리하기
+                </a>
+
+                <!-- 동아리가 없는 사용자 -->
+                <button th:if="${user.clubId == null}"
+                        type="button"
+                        class="btn btn-primary"
+                        disabled>
+
+                    소속 동아리 없음
+
                 </button>
+
+                <!--
+                    추후 공연 관리 기능 구현 완료 시 추가
+
+                    <a th:if="${user.clubId != null}"
+                       th:href="@{/performances/manage}"
+                       class="btn btn-outline">
+                        공연 관리하기
+                    </a>
+                -->
+
             </div>
+
         </section>
 
-        <!-- 기존 예매 내역 영역 -->
-        <div class="list-heading" id="reservation-heading">
+
+        <!-- ======================================
+             4. 내 예매 내역
+             예약/결제 팀원의 기능 유지
+        ====================================== -->
+        <div class="list-heading"
+             id="reservation-heading">
+
             <h2>내 예매 내역</h2>
+
             <p class="muted">
                 예약한 공연의 좌석을 확인하거나
                 예매를 취소할 수 있습니다.
             </p>
+
         </div>
 
+        <!--
+            예매 내역은 기존 mypage.js에서
+            /api/reservations/me API로 조회
+        -->
         <div id="reservation-list"></div>
+
     </div>
+
 </main>
 
+
+<!-- 공통 푸터 -->
 <div id="site-footer"></div>
 
+
+<!-- 기존 마이페이지 JavaScript 유지 -->
 <script type="module"
-        src="/assets/js/pages/mypage.js"></script>
+        th:src="@{/assets/js/pages/mypage.js}">
+</script>
 
 </body>
 </html>

@@ -51,6 +51,9 @@ public class UserService {
     }
 
 
+    /*
+    dirty checking으로 데이터 수정
+     */
     @Transactional
     public UserResponse completeProfile(
             String googleSub,
@@ -67,7 +70,7 @@ public class UserService {
             );
         }
 
-        // 2. Google 로그인으로 생성된 기존 User 조회
+        // 2. Google 로그인으로 생성된 기존 User 조회 => 영속 상태로 들어감
         User user = userRepository.findByGoogleSub(googleSub)
                 .orElseThrow(() ->
                         new ResponseStatusException(
@@ -105,7 +108,7 @@ public class UserService {
                     );
         }
 
-        // 6. 기존 User 정보 수정
+        // 6. 기존 User 정보 수정 -> 값이 변경된 것을 확인한 후 값 수정
         user.completeProfile(studentId, club);
 
         return UserResponse.from(user);

@@ -1,4 +1,4 @@
-package org.webteam.hgucgv.config;
+package org.webteam.hgucgv.user.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -41,11 +41,13 @@ public class SecurityConfig {
                 1. 로그인 클릭 -> login.html로 이동
                 2. Google 계정으로 로그인 클릭시 @GetMapping("/oauth2/authorization/google") 요청을 보낸다.
                 3. 해당 요청은 Spring Security 가 받는다. .oauth2Login 으로 Spring Security가 OAuth2 로그인 과정을 처리
-                4. 로그인 인증 처리
+                4. Spring Security는 OIDC 사용자 정보가 필요할 때 해당 서비스의 loadUser()를 호출하도록 만들어짐 extends OidcUserService 떄문에
+                5. schoolOidcUserService로 넘어감
 
                 .loginPage("/login.html") : 로그인 시 해당 페이지로 넘어가고 실패한다면 .failureUrl("/login.html?error") 로 넘어간다.
                 .userInfoEndpoint : 구글 로그인 인증후 사용자 정보 처리할 서비스
                 .defaultSuccessUrl : 로그인 성공시 갈 주소
+                    -> Spring Security가 로그인 성공 후 브라우저에 리다이렉트 응답 -> GET /auth/entry
                  */
                 .oauth2Login(oauth2 -> oauth2
                         .loginPage("/login.html")
@@ -55,6 +57,11 @@ public class SecurityConfig {
                         )
                         .defaultSuccessUrl("/auth/entry", true)
                 )
+
+                /*
+                인증 완료시 Spring Security는 이 사용자 정보를 포함하는 Authentication 객체를 구성
+                Authentication : Principal(SchoolOidcUserService의 OidcUser) + Authorities + Authenticated 로 구성
+                 */
 
                 // 로그아웃 설정
                 .logout(logout -> logout

@@ -44,6 +44,11 @@ public class AuthController {
         return userService.getMyInfo(googleSub);
     }
 
+
+    /*
+    profile-setfile.js에서 post로 mapping을 보낸다.
+    이후 userService의 completeProfile로 보낸다.
+     */
     @PostMapping("/auth/profile")
     public UserResponse completeProfile(
             @AuthenticationPrincipal OidcUser oidcUser,
@@ -57,35 +62,4 @@ public class AuthController {
                 request.clubId()
         );
     }
-
-
-    @GetMapping("/auth/entry")
-    public ResponseEntity<Void> authEntry(
-            @AuthenticationPrincipal OidcUser oidcUser
-    ) {
-        // 1. 현재 Google 로그인 사용자 식별
-        String googleSub = oidcUser.getSubject();
-
-        // 2. DB에서 사용자 정보 조회
-        UserResponse user = userService.getMyInfo(googleSub);
-
-        // 3. 학번 등록 여부 확인
-        String redirectUrl;
-
-        if (user.studentId() == null) {
-            // 추가 정보 미등록 사용자
-            redirectUrl = "/profile-setup.html";
-        } else {
-            // 추가 정보 등록 완료 사용자
-            redirectUrl = "/mypage.html";
-        }
-
-        // 4. 해당 페이지로 이동
-        return ResponseEntity
-                .status(HttpStatus.FOUND)
-                .location(URI.create(redirectUrl))
-                .build();
-    }
-
-
 }

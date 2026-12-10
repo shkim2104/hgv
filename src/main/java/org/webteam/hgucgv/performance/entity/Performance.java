@@ -63,7 +63,11 @@ public class Performance {
         this.description = description;
         this.price = price;
         this.venue = venue;
-        this.status = PerformanceStatus.DRAFT;
+        this.status = PerformanceStatus.OPEN;
+    }
+
+    public void addAttachment(Attachment attachment) {
+        this.poster = attachment;
     }
 
     public Long getId() { return id; }
@@ -86,6 +90,7 @@ public class Performance {
         this.venue = venue;
     }
 
+
     public void replacePoster(Attachment poster) {
         this.poster = poster;
     }
@@ -97,4 +102,10 @@ public class Performance {
     public void changeStatus(PerformanceStatus status) {
         this.status = status;
     }
+
+    public List<PerformanceSession> getSessions() {
+        return sessions;
+    }
+
+
 }

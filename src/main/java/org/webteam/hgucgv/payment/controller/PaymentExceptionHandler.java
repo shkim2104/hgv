@@ -1,4 +1,4 @@
-package org.webteam.hgucgv.controller;
+package org.webteam.hgucgv.payment.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

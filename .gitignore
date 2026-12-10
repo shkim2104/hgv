@@ -18,7 +18,7 @@ bin/
 !**/src/test/**/bin/
 
 ### IntelliJ IDEA ###
-.idea
+.idea/
 *.iws
 *.iml
 *.ipr
@@ -39,8 +39,19 @@ out/
 # macOS
 .DS_Store
 **/.DS_Store
+.AppleDouble
+.LSOverride
 
-# Environment variables
+# Maven
+target/
+
+# Logs
+*.log
+
+# Environment variables and secrets
 .env
 .env.*
 !.env.example
+
+# Uploaded files
+/uploads/

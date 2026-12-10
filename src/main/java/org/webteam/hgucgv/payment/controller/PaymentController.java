@@ -1,4 +1,4 @@
-package org.webteam.hgucgv.controller;
+package org.webteam.hgucgv.payment.controller;
 
 import jakarta.validation.Valid;
 import org.springframework.format.annotation.DateTimeFormat;

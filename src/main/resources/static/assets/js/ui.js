@@ -2,11 +2,7 @@ import {getUser, getVenue, seatIds} from './store.js';
 
 export function safe(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
     }[c]));
 }
 
@@ -37,21 +33,101 @@ export const icon = (name, size = 19) => {
     return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shapes[name] || shapes.ticket}</svg>`;
 };
 
-export function renderHeader(active = '') {
-    const user = getUser(), holder = document.querySelector('#site-header');
+
+export async function renderHeader(active = '') {
+    const holder = document.querySelector('#site-header');
+
     if (!holder) return;
-    const profile = user ? `<span class="who">${icon('user', 17)} ${safe(user.name)}</span>` : '';
-    holder.innerHTML = `<header class="site-header"><div class="header-inner">
-   <a class="wordmark" href="index.html" aria-label="핸동 클럽박스 메인">HANDONG<span>CLUBBOX</span><i></i></a>
-   <span class="wordmark-description">한동대학교 동아리 공연 예매</span>
-   <nav class="header-links" aria-label="주 메뉴">${user ? `<a class="${active === 'mypage' ? 'active' : ''}" href="mypage.html">내 예매 내역</a>` : ''}</nav>
-   <div class="header-actions">${profile}${user ? `<button class="link-action" id="logout-btn">로그아웃</button>` : `<a class="link-action" href="login.html">로그인</a>`}</div>
- </div></header>`;
-    document.getElementById('logout-btn')?.addEventListener('click', () => {
-        // Spring Security 기본 GET /logout 화면에서 실제 서버 세션 종료를 확인한다.
-        location.href = '/logout';
-    });
+
+    let user = null;
+
+    // Spring Security에 로그인된 사용자 정보 조회
+    try {
+        const response = await fetch('/auth/me', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        const contentType =
+            response.headers.get('content-type') || '';
+
+        if (response.ok &&
+            contentType.includes('application/json')) {
+            user = await response.json();
+        }
+
+    } catch (error) {
+        console.error('로그인 정보 조회 실패:', error);
+    }
+
+    // 로그인 사용자 정보
+    const profile = user
+        ? `<span class="who">
+            ${icon('user', 17)}
+            ${safe(user.name)}
+           </span>`
+        : '';
+
+    // 헤더 생성
+    holder.innerHTML = `
+        <header class="site-header">
+            <div class="header-inner">
+
+                <a class="wordmark"
+                   href="/index.html"
+                   aria-label="핸동 클럽박스 메인">
+                    HANDONG<span>CLUBBOX</span><i></i>
+                </a>
+
+                <span class="wordmark-description">
+                    한동대학교 동아리 공연 예매
+                </span>
+
+                <nav class="header-links"
+                     aria-label="주 메뉴">
+
+                    ${user ? `
+                        <a class="${active === 'mypage' ? 'active' : ''}"
+                           href="/mypage.html">
+                            마이 페이지
+                        </a>
+                    ` : ''}
+
+                </nav>
+
+                <div class="header-actions">
+
+                    ${profile}
+
+                    ${user ? `
+                        <button class="link-action"
+                                id="logout-btn"
+                                type="button">
+                            로그아웃
+                        </button>
+                    ` : `
+                        <a class="link-action"
+                           href="/login.html">
+                            로그인
+                        </a>
+                    `}
+
+                </div>
+
+            </div>
+        </header>
+    `;
+
+    // 로그아웃 버튼 클릭
+    document.getElementById('logout-btn')
+        ?.addEventListener('click', () => {
+            window.location.href = '/logout-confirm';
+        });
 }
+
 
 export function renderFooter() {
     const f = document.querySelector('#site-footer');
@@ -91,13 +167,7 @@ export function confirmDialog(message, onYes, yesLabel = '확인') {
 
 /** Render a seat diagram and return rendered grid. drawAgain is called by the page after state updates. */
 export function renderSeatMap(root, {
-    venueId,
-    blocked = [],
-    booked = [],
-    selected = [],
-    clickable = true,
-    toggleBlocked = false,
-    onSeatClick = () => {
+    venueId, blocked = [], booked = [], selected = [], clickable = true, toggleBlocked = false, onSeatClick = () => {
     }
 }) {
     const venue = getVenue(venueId), blockedSet = new Set(blocked), bookedSet = new Set(booked),

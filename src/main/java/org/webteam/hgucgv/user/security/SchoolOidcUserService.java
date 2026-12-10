@@ -21,12 +21,14 @@ public class SchoolOidcUserService extends OidcUserService {
     }
 
     @Override
+    /*
+    구글에서 받은 데이터는 token 형태로 받는데 OidcUserRequest에 담긴다.
+     */
     public OidcUser loadUser(OidcUserRequest userRequest)
             throws OAuth2AuthenticationException {
 
-        // 1. Google 사용자 정보 가져오기
+        // 1. Google 사용자 정보가 OidcUser에 담겨 반환된다.
         OidcUser oidcUser = super.loadUser(userRequest);
-
         // 2. 이메일 및 이메일 인증 여부 확인
         String email = oidcUser.getEmail();
         Boolean emailVerified = oidcUser.getEmailVerified();
@@ -62,7 +64,7 @@ public class SchoolOidcUserService extends OidcUserService {
         // 4. Google 사용자 정보 추출
         String googleSub = oidcUser.getSubject();
         String name = oidcUser.getFullName();
-
+        // 이름이 없을 경우 @ 전까지 이메일로 이름을 정함
         if (name == null || name.isBlank()) {
             name = normalizedEmail.substring(
                     0, normalizedEmail.indexOf("@")
@@ -81,6 +83,12 @@ public class SchoolOidcUserService extends OidcUserService {
         );
 
         // 6. 검증을 통과한 OIDC 사용자 반환
+        /*
+         해당 메서드는 spring security가 실행 -> spring security로 반환
+         Spring Security는 반환받은 OidcUser를 로그인한 사용자의 신원 정보인 Principal로 사용
+         -> AuthController 에서 @AuthenticationPrincipal로 OidcUser를 받을 수 있음
+         */
+
         return oidcUser;
     }
 }

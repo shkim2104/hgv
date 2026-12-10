@@ -356,15 +356,15 @@ public class PaymentService {
             return;
         }
         // 좌석 배치는 store.js VENUES 와 같게
-        Performance echo = demoPerformance("노트", "Echo 정기공연", 5000, VenueType.CHAPEL);
+        Performance echo = demoPerformance("노트", "Echo 정기공연", 5000, VenueType.OTHER);
         int no = demoDay(echo, "ABCDEFGH", 14, "2026-11-28", 4, List.of("A5", "A6", "A7", "A8", "C6", "C7", "F11"), 1);
         demoDay(echo, "ABCDEFGH", 14, "2026-11-29", 4, List.of("B6", "B7", "D6", "D7"), no);
 
-        Performance dance = demoPerformance("라온", "Part of Us 정기공연", 5000, VenueType.AUDITORIUM);
+        Performance dance = demoPerformance("라온", "Part of Us 정기공연", 5000, VenueType.OTHER);
         no = demoDay(dance, "ABCDEFG", 12, "2026-12-05", 3, List.of("A1", "A2", "A3", "D5"), 1);
         demoDay(dance, "ABCDEFG", 12, "2026-12-06", 2, List.of(), no);
 
-        Performance choir = demoPerformance("하모니아", "Harmonia 정기연주회", 3000, VenueType.CHAPEL);
+        Performance choir = demoPerformance("하모니아", "Harmonia 정기연주회", 3000, VenueType.OTHER);
         demoDay(choir, "ABCDEFGH", 14, "2026-12-12", 2, List.of("A1", "A2", "H13", "H14"), 1);
     }
 

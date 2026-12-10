@@ -1,3 +1,4 @@
+
 package org.webteam.hgucgv.Attachment.entity;
 
 import jakarta.persistence.*;
@@ -9,6 +10,12 @@ public class Attachment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    // 게시글 연결은 선택사항
+    // 현재 프로젝트에는 Post Entity가 없으므로
+    // 우선 ID만 선택적으로 보관
+    @Column(name = "post_id", nullable = true)
+    private Long postId;
 
     @Column(nullable = false)
     private String originalFilename;
@@ -37,8 +44,16 @@ public class Attachment {
         this.fileSize = fileSize;
     }
 
+    public void setPostId(Long postId) {
+        this.postId = postId;
+    }
+
     public Long getId() {
         return id;
+    }
+
+    public Long getPostId() {
+        return postId;
     }
 
     public String getOriginalFilename() {

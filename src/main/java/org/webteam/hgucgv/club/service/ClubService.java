@@ -17,4 +17,6 @@ public class ClubService {
     public List<ClubResponse> findAllClub(){
         return clubRepository.findAll().stream().map(ClubResponse::from).toList();
     }
+
+
 }

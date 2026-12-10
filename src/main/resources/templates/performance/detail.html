@@ -1,0 +1,403 @@
+
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title th:text="${performance.title} + ' | HANDONG CLUBBOX'">
+        공연 상세 | HANDONG CLUBBOX
+    </title>
+
+    <link rel="stylesheet"
+          th:href="@{/assets/css/style.css}">
+
+    <style>
+        .detail-poster-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #1d2b48, #34527a);
+            color: white;
+            font-weight: 800;
+            font-size: 18px;
+        }
+
+        .detail-long {
+            white-space: pre-wrap;
+        }
+
+        .booking-notice {
+            margin-top: 12px;
+            font-size: 13px;
+            color: #738095;
+            line-height: 1.6;
+        }
+
+        .choice {
+            cursor: pointer;
+        }
+
+        .choice.active {
+            border-color: #244b79;
+            background: #eaf1fb;
+            color: #244b79;
+        }
+
+        .session-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .session-grid .choice {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 14px 10px;
+        }
+
+        .session-grid .sub {
+            font-size: 12px;
+            color: #738095;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- 공통 헤더 -->
+<div id="site-header"></div>
+
+<main class="container">
+
+    <!-- 이전 페이지 -->
+    <div class="breadcrumb">
+        <a th:href="@{/}">공연 목록</a>
+        › 공연 상세
+    </div>
+
+    <!-- 공연 등록 및 수정 성공 메시지 -->
+    <div class="panel"
+         th:if="${successMessage != null}"
+         role="status"
+         style="padding: 16px; margin-bottom: 20px;">
+
+        <p th:text="${successMessage}"
+           style="margin: 0;">
+            공연 정보가 저장되었습니다.
+        </p>
+
+    </div>
+
+    <section class="detail-content">
+
+        <!-- ========================= -->
+        <!-- 왼쪽: 공연 정보 -->
+        <!-- ========================= -->
+
+        <div class="detail-info">
+
+            <img class="detail-poster"
+                 th:if="${performance.posterUrl != null}"
+                 th:src="${performance.posterUrl}"
+                 th:alt="${performance.title + ' 포스터'}">
+
+            <div class="detail-poster detail-poster-placeholder"
+                 th:unless="${performance.posterUrl != null}">
+                HANDONG<br>CLUBBOX
+            </div>
+
+            <div class="detail-description">
+
+                <span class="pill">
+                    한동대학교 동아리 공연
+                </span>
+
+                <!-- 공연명 -->
+                <h1 th:text="${performance.title}">
+                    공연명
+                </h1>
+
+                <!-- 동아리명 -->
+                <p class="detail-subtitle"
+                   th:text="${performance.clubName}">
+                    동아리명
+                </p>
+
+                <div class="details-list">
+
+                    <!-- 공연 장소 -->
+                    <div class="meta-line">
+                        <b>공연 장소</b>
+
+                        <span th:text="${performance.venueName}">
+                            공연 장소
+                        </span>
+                    </div>
+
+                    <!-- 공연 기간 -->
+                    <div class="meta-line">
+                        <b>공연 기간</b>
+
+                        <span th:if="${performance.firstDate != null}"
+                              th:text="|${#temporals.format(performance.firstDate, 'yyyy.MM.dd')} ~ ${#temporals.format(performance.lastDate, 'yyyy.MM.dd')}|">
+                            2026.12.12 ~ 2026.12.13
+                        </span>
+
+                        <span th:if="${performance.firstDate == null}">
+                            등록된 일정 없음
+                        </span>
+                    </div>
+
+                    <!-- 총 회차 수 -->
+                    <div class="meta-line">
+                        <b>공연 회차</b>
+
+                        <span th:text="|${performance.sessionCount}회차|">
+                            3회차
+                        </span>
+                    </div>
+
+                    <!-- 공연 가격 -->
+                    <div class="meta-line">
+                        <b>공연 금액</b>
+
+                        <span th:text="${performance.price == 0
+                            ? '무료'
+                            : #numbers.formatInteger(performance.price, 1, 'COMMA') + '원 / 석'}">
+                            5,000원 / 석
+                        </span>
+                    </div>
+
+                </div>
+
+                <!-- 공연 설명 -->
+                <h3>공연 소개</h3>
+
+                <p class="detail-long"
+                   th:text="${performance.description}">
+                    공연 소개 내용
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- ========================= -->
+        <!-- 오른쪽: 회차 선택 -->
+        <!-- ========================= -->
+
+        <aside class="panel booking-panel">
+
+            <h2>회차 선택</h2>
+
+            <!-- 등록된 Session이 없는 경우 -->
+            <div th:if="${#lists.isEmpty(performance.sessions)}"
+                 class="empty-box">
+
+                등록된 회차가 없습니다.
+
+            </div>
+
+            <!-- Session 목록 -->
+            <div class="session-grid"
+                 id="session-options"
+                 th:unless="${#lists.isEmpty(performance.sessions)}">
+
+                <button type="button"
+                        class="choice"
+                        th:each="item : ${performance.sessions}"
+                        th:attr="
+                            data-session-id=${item.id},
+                            data-date-label=${#temporals.format(item.startAt, 'yyyy.MM.dd')},
+                            data-session-label=${item.sessionNo + '공'},
+                            data-session-time=${#temporals.format(item.startAt, 'HH:mm')}
+                        ">
+
+                    <!-- DB에 저장된 회차 번호 -->
+                    <strong th:text="${item.sessionNo + '공'}">
+                        1공
+                    </strong>
+
+                    <!-- 공연 날짜 및 시간 -->
+                    <span class="sub"
+                          th:text="${#temporals.format(item.startAt, 'MM.dd HH:mm')}">
+                        12.12 12:00
+                    </span>
+
+                </button>
+
+            </div>
+
+
+            <div class="divider"></div>
+
+
+            <!-- ========================= -->
+            <!-- 선택한 공연 정보 -->
+            <!-- ========================= -->
+
+            <div class="summary-box">
+
+                <h3>선택한 공연 정보</h3>
+
+                <!-- 선택된 날짜 -->
+                <div class="summary-line">
+                    <span>날짜</span>
+                    <strong id="selected-date">-</strong>
+                </div>
+
+                <!-- 선택된 회차 -->
+                <div class="summary-line">
+                    <span>회차</span>
+                    <strong id="selected-session">-</strong>
+                </div>
+
+                <!-- 공연 장소 -->
+                <div class="summary-line">
+                    <span>장소</span>
+
+                    <strong th:text="${performance.venueName}">
+                        공연 장소
+                    </strong>
+                </div>
+
+                <!-- 공연 가격 -->
+                <div class="summary-line">
+                    <span>가격</span>
+
+                    <strong th:text="${performance.price == 0
+                        ? '무료'
+                        : #numbers.formatInteger(performance.price, 1, 'COMMA') + '원'}">
+                        5,000원
+                    </strong>
+                </div>
+
+            </div>
+
+            <!-- 회차가 있을 때 좌석 선택 가능 -->
+            <a id="seat-select-link"
+               class="btn btn-primary btn-block"
+               th:if="${!#lists.isEmpty(performance.sessions)}"
+               th:attr="data-performance-id=${performance.id}"
+               th:href="@{/seats.html(id=${performance.id})}">
+                좌석 선택하기
+            </a>
+
+            <!-- 회차가 없으면 선택 불가 -->
+            <button class="btn btn-primary btn-block"
+                    th:if="${#lists.isEmpty(performance.sessions)}"
+                    type="button"
+                    disabled>
+                등록된 회차가 없습니다
+            </button>
+
+            <p class="booking-notice">
+                공연과 회차 정보는 실제 DB에서 조회합니다.
+                좌석 선택 및 결제는 추후 연동할 예정입니다.
+            </p>
+
+        </aside>
+
+    </section>
+
+</main>
+
+<!-- 공통 푸터 -->
+<div id="site-footer"></div>
+
+
+<!-- ========================= -->
+<!-- 공통 헤더 및 푸터 -->
+<!-- ========================= -->
+
+<script type="module">
+
+    import {
+        renderHeader,
+        renderFooter
+    } from '/assets/js/ui.js';
+
+    renderHeader();
+    renderFooter();
+
+</script>
+
+
+<!-- ========================= -->
+<!-- 회차 선택 JavaScript -->
+<!-- ========================= -->
+
+<script>
+
+    // 모든 회차 선택 버튼
+    const sessionButtons =
+        document.querySelectorAll('[data-session-id]');
+
+    // 선택된 날짜와 회차 표시 영역
+    const selectedDate =
+        document.getElementById('selected-date');
+
+    const seatSelectLink =
+        document.getElementById('seat-select-link');
+
+
+    // 회차 선택 함수
+    function selectSession(button) {
+
+        // 모든 버튼 선택 해제
+        sessionButtons.forEach(item => {
+            item.classList.remove('active');
+        });
+
+        // 클릭한 회차 선택
+        button.classList.add('active');
+
+        // 날짜 표시
+        selectedDate.textContent =
+            button.dataset.dateLabel;
+
+        // 회차 번호 + 시간 표시
+        selectedSession.textContent =
+            button.dataset.sessionLabel
+            + ' · '
+            + button.dataset.sessionTime;
+
+        // 선택한 공연 ID와 회차 ID를 좌석 화면으로 전달
+        if (seatSelectLink) {
+            const performanceId = seatSelectLink.dataset.performanceId;
+            const sessionId = button.dataset.sessionId;
+
+            seatSelectLink.href =
+                `/seats.html?id=${encodeURIComponent(performanceId)}`
+                + `&session=${encodeURIComponent(sessionId)}`;
+        }
+    }
+
+
+    // 각 회차 버튼에 클릭 이벤트 연결
+    sessionButtons.forEach(button => {
+
+        button.addEventListener('click', () => {
+            selectSession(button);
+        });
+
+    });
+
+
+    // 처음 페이지를 열면 첫 번째 회차 선택
+    if (sessionButtons.length > 0) {
+        selectSession(sessionButtons[0]);
+    }
+
+</script>
+
+</body>
+</html>
